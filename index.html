@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BWS Mobile App — Phase 1 MVP Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ===== Black Wealth Seeds brand palette ===== */
+    --ink:#0d0b13;
+    --panel:#171320;
+    --panel-2:#1f1929;
+    --panel-3:#2a2233;
+    --violet:#77519A;        /* brand purple, from logo */
+    --violet-bright:#9C74C2; /* lighter tint of brand purple */
+    --violet-soft:#453156;   /* deep soft purple for gradients/tints */
+    --green:#46B85E;         /* brand green, from logo sprout */
+    --green-soft:#DCF3E1;    /* light green tint for on-light surfaces */
+    --gray-brand:#9F9AAE;    /* brand gray, from logo "seeds" wordmark */
+    --gold:#46B85E;
+    --white:#ffffff;
+    --offwhite:#f7f5f8;
+    --text-dim:#b3aec4;
+    --text-dim-2:#7a7590;
+    --line:#2f2839;
+    --success:#46B85E;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  .icon{
+    display:inline-block; flex-shrink:0; vertical-align:middle;
+    fill:none; stroke:currentColor; stroke-width:1.8;
+    stroke-linecap:round; stroke-linejoin:round;
+  }
+  .illus{display:inline-block; flex-shrink:0; vertical-align:middle;}
+  body{
+    background:#070609;
+    font-family:'Inter', sans-serif;
+    color:var(--white);
+    padding:48px 40px 120px;
+    line-height:1.45;
+  }
+  h1,h2,h3,.display{font-family:'Sora', sans-serif;}
+
+  /* ===== PAGE HEADER ===== */
+  .page-header{max-width:1400px; margin:0 auto 40px;}
+  .page-header h1{font-size:32px; font-weight:800; letter-spacing:0.5px;}
+  .page-header p{color:var(--text-dim); font-size:15px; margin-top:6px;}
+
+  .journey-strip{
+    max-width:1400px; margin:36px auto 0;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:22px 28px;
+  }
+  .journey-strip .eyebrow{
+    font-size:11px; letter-spacing:1.5px; color:var(--text-dim-2); font-weight:700; margin-bottom:16px;
+  }
+  .journey-row{display:flex; align-items:center; gap:6px; overflow-x:auto;}
+  .journey-step{display:flex; flex-direction:column; align-items:center; gap:8px; min-width:78px;}
+  .journey-icon{
+    width:44px; height:44px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--panel-3); border:1px solid var(--line);
+    font-size:18px;
+  }
+  .journey-step span{font-size:12px; color:var(--text-dim); text-align:center; line-height:1.3;}
+  .journey-arrow{color:var(--text-dim-2); font-size:16px; margin:0 2px 24px;}
+
+  /* ===== SECTION WRAPPER ===== */
+  .section{max-width:1400px; margin:56px auto 0;}
+  .section-title{
+    font-size:13px; letter-spacing:1.5px; font-weight:700; color:var(--violet-bright);
+    border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:26px;
+    text-transform:uppercase;
+  }
+  .screens-row{
+    display:flex; gap:28px; overflow-x:auto; padding-bottom:14px;
+  }
+  .screen-col{display:flex; flex-direction:column; gap:12px; flex-shrink:0;}
+  .screen-label{font-size:12px; color:var(--text-dim); font-weight:600;}
+
+  /* ===== SCREEN CARD (flat, no device bezel) ===== */
+  .phone{
+    width:416px; height:870px;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 10px 34px rgba(0,0,0,0.35);
+    border:1px solid #222;
+  }
+  .screen{
+    width:100%; height:100%;
+    overflow:hidden;
+    position:relative;
+  }
+  .screen.dark{background:linear-gradient(180deg,#241a30 0%, #130f1a 100%); color:var(--white);}
+  .screen.light{background:linear-gradient(180deg,#fbfafd 0%, var(--offwhite) 100%); color:var(--ink);}
+
+  /* Original design canvas (234x504) scaled up to exactly fill the 416x870 card —
+     preserves every existing layout/spacing decision. */
+  .screen-scale{
+    width:234px; height:504px;
+    transform:scale(1.671); transform-origin:top left;
+    display:flex; flex-direction:column;
+  }
+
+  .status-bar{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 20px 2px; font-size:11px; font-weight:600;
+  }
+  .status-bar.on-dark{color:var(--white);}
+  .status-bar.on-light{color:var(--ink);}
+
+  .screen-body{flex:1; padding:16px 18px; display:flex; flex-direction:column; overflow:hidden;}
+
+  /* ===== SHARED UI BITS ===== */
+  .skip-row{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
+  .skip-row .back{font-size:16px;}
+  .skip-row .skip{font-size:11px; color:var(--text-dim); font-weight:600;}
+  .progress-dots{display:flex; gap:5px; margin-bottom:14px;}
+  .progress-dots span{width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,0.25);}
+  .progress-dots span.active{background:var(--violet-bright); width:18px; border-radius:4px;}
+
+  .progress-bar-track{height:4px; background:rgba(255,255,255,0.15); border-radius:4px; margin-bottom:16px; overflow:hidden;}
+  .progress-bar-fill{height:100%; background:linear-gradient(90deg,var(--violet),var(--violet-bright)); border-radius:4px; box-shadow:0 0 8px rgba(156,116,194,0.6);}
+
+  .btn-primary{
+    background:linear-gradient(135deg,var(--violet-bright),var(--violet) 70%); color:var(--white); border:none;
+    padding:13px; border-radius:12px; font-weight:700; font-size:13px;
+    font-family:'Inter'; cursor:pointer; width:100%; text-align:center;
+    box-shadow:0 4px 14px rgba(119,81,154,0.35), inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+  .btn-ghost{
+    background:transparent; color:var(--white); border:1px solid rgba(255,255,255,0.25);
+    padding:12px; border-radius:12px; font-weight:600; font-size:13px; width:100%; text-align:center;
+  }
+  .btn-ghost.on-light{color:var(--ink); border:1px solid #ddd;}
+  .btn-stack{display:flex; flex-direction:column; gap:10px; margin-top:auto;}
+
+  .icon-circle{
+    width:64px; height:64px; border-radius:50%;
+    background:var(--panel-3);
+    display:flex; align-items:center; justify-content:center; font-size:28px;
+    margin-bottom:16px;
+    box-shadow:inset 0 0 0 1px rgba(156,116,194,0.25), 0 4px 16px rgba(0,0,0,0.25);
+  }
+  .icon-circle.light-tone{background:#EFE7F5; box-shadow:inset 0 0 0 1px rgba(119,81,154,0.12), 0 4px 14px rgba(88,60,120,0.1);}
+
+  .center-col{display:flex; flex-direction:column; align-items:center; text-align:center; flex:1; justify-content:center;}
+
+  /* form elements */
+  .field{margin-bottom:12px;}
+  .field label{font-size:10px; font-weight:700; color:#8a86a8; display:block; margin-bottom:5px; letter-spacing:0.2px;}
+  .field input, .field select{
+    width:100%; padding:7px 11px; border-radius:9px; border:1px solid #e4e0ea;
+    font-size:12px; font-family:'Inter'; background:#fff; color:var(--ink);
+    box-shadow:inset 0 1px 2px rgba(88,60,120,0.05);
+  }
+  .field input::placeholder{color:#b9b6cf;}
+  .checkline{display:flex; align-items:flex-start; gap:7px; font-size:12px; color:#4c4766; margin:6px 0; line-height:1.35;}
+  .checkline input{margin-top:2px; flex-shrink:0;}
+  .link-purple{color:var(--violet); font-weight:700;}
+
+  .wordmark{font-size:26px; font-weight:800; letter-spacing:0.5px; font-family:'Sora';}
+  .tagline{font-size:11px; color:var(--text-dim); margin-top:4px;}
+
+  .option-card{
+    border:1px solid rgba(122,86,148,0.08); border-radius:14px; padding:14px; display:flex; align-items:center; gap:12px;
+    margin-bottom:12px; background:#fff; box-shadow:0 2px 10px rgba(88,60,120,0.06);
+  }
+  .option-card .emoji-box{width:38px; height:38px; border-radius:10px; background:#EFE7F5; display:flex; align-items:center; justify-content:center; font-size:18px;}
+  .option-card strong{font-size:13px; font-family:'Sora';}
+
+  /* dashboard bits */
+  .greeting{font-size:18px; font-weight:800; margin-bottom:2px; font-family:'Sora'; letter-spacing:0.1px;}
+  .greeting-sub{font-size:12px; color:#8a86a8; margin-bottom:14px;}
+  .card{background:#fff; border:1px solid rgba(122,86,148,0.07); box-shadow:0 2px 10px rgba(88,60,120,0.06), 0 1px 2px rgba(88,60,120,0.04); border-radius:16px; padding:14px; margin-bottom:10px;}
+  .card-row{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+  .card-row strong{font-family:'Sora'; letter-spacing:0.2px;}
+  .card-row .see-all{font-size:11px; color:var(--violet); font-weight:700;}
+  .child-mini{display:flex; align-items:center; gap:11px;}
+  .avatar{width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--violet-bright),var(--violet)); flex-shrink:0;}
+  .stat-trio{display:flex; justify-content:space-between; text-align:center; margin:12px 0; position:relative;}
+  .stat-trio div{flex:1; position:relative;}
+  .stat-trio div:not(:last-child)::after{content:''; position:absolute; right:0; top:2px; bottom:2px; width:1px; background:rgba(122,86,148,0.12);}
+  .stat-trio div strong{display:block; font-size:18px; font-family:'Sora'; font-weight:700; letter-spacing:-0.2px;}
+  .stat-trio div span{font-size:10px; color:#9b96b0; letter-spacing:0.3px; text-transform:uppercase; font-weight:600;}
+  .bottom-nav{
+    display:flex; justify-content:space-between; padding:10px 14px 14px; background:#fff;
+    font-size:9px; color:#b3b0c8; box-shadow:0 -4px 16px rgba(88,60,120,0.07); position:relative; z-index:1;
+  }
+  .bottom-nav .nav-item{display:flex; flex-direction:column; align-items:center; gap:4px; padding:4px 8px; border-radius:10px; transition:background .15s;}
+  .bottom-nav .nav-item.active{color:var(--violet); background:rgba(119,81,154,0.09);}
+  .bottom-nav .nav-item.active span{color:var(--violet) !important; font-weight:700;}
+  .tab-row{display:flex; background:#EFE7F5; border-radius:10px; padding:3px; margin-bottom:12px; font-size:11px; font-weight:700;}
+  .tab-row div{flex:1; text-align:center; padding:6px; border-radius:8px; color:#8a86a8;}
+  .tab-row div.active{background:#fff; color:var(--violet); box-shadow:0 2px 6px rgba(88,60,120,0.12);}
+
+  .story-card{display:flex; align-items:center; gap:10px; background:#fff; border:1px solid rgba(122,86,148,0.07); box-shadow:0 2px 8px rgba(88,60,120,0.06); border-radius:12px; padding:9px; margin-bottom:8px;}
+  .story-thumb{width:42px; height:42px; border-radius:8px; background:#EFE7F5; display:flex; align-items:center; justify-content:center; font-size:16px;}
+  .story-meta strong{display:block; font-size:12px; font-family:'Sora';}
+  .story-meta span{font-size:10px; color:#8a86a8;}
+
+  .badge-pill{display:inline-flex; align-items:center; gap:4px; background:rgba(119,81,154,0.18); color:var(--violet-bright); font-size:10px; font-weight:700; padding:3px 8px; border-radius:20px; width:fit-content; box-shadow:inset 0 0 0 1px rgba(156,116,194,0.25);}
+
+  .quote-mark{font-size:34px; color:var(--violet-bright); line-height:1; margin-bottom:6px;}
+  .quote-text{font-size:15px; font-weight:700; line-height:1.4; margin-bottom:10px; font-family:'Sora';}
+  .quote-attr{font-size:11px; color:var(--text-dim);}
+
+  .concept-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0;}
+  .concept-item{background:var(--panel-3); border-radius:12px; padding:12px 8px; text-align:center; box-shadow:0 3px 10px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.04);}
+  .concept-item .ic{font-size:20px; margin-bottom:6px;}
+  .concept-item span{font-size:11px; font-weight:600;}
+
+  .card-flip-row{display:flex; gap:14px; justify-content:center; margin:20px 0;}
+  .flip-card{width:80px; height:110px; border-radius:12px; background:var(--panel-3); border:1.5px dashed var(--violet-bright);
+    display:flex; align-items:center; justify-content:center; font-size:22px; color:var(--violet-bright);}
+  .flip-card.revealed{background:#fff; border:none; font-size:34px; box-shadow:0 6px 18px rgba(0,0,0,0.3);}
+
+  .xp-banner{background:linear-gradient(135deg,var(--violet),var(--violet-bright)); border-radius:14px; padding:14px; text-align:center; margin:14px 0; box-shadow:0 6px 20px rgba(119,81,154,0.45), inset 0 1px 0 rgba(255,255,255,0.15);}
+  .xp-banner strong{font-size:21px; display:block; font-family:'Sora'; letter-spacing:0.2px;}
+  .xp-banner span{font-size:11px; opacity:0.85;}
+
+  .textarea-mock{background:#fff; color:var(--ink); border-radius:12px; padding:12px; font-size:13px; line-height:1.6; flex:1; margin:10px 0; color:#5c5775; box-shadow:inset 0 1px 3px rgba(88,60,120,0.08);}
+
+  .assumption-note{
+    max-width:1400px; margin:56px auto 0; background:var(--panel);
+    border:1px dashed var(--line); border-radius:16px; padding:18px 22px; font-size:13px; color:var(--text-dim); line-height:1.6;
+  }
+  .assumption-note strong{color:var(--white);}
+
+  ::-webkit-scrollbar{height:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--panel-3); border-radius:4px;}
+
+  .generating-spin{animation:bws-pulse 1.4s ease-in-out infinite;}
+  @keyframes bws-pulse{0%,100%{opacity:0.45; transform:scale(0.92);} 50%{opacity:1; transform:scale(1.05);}}
+
+  .empty-state{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:6px; padding:0 12px;}
+  .empty-state svg{color:var(--gray-brand); margin-bottom:4px;}
+  .empty-state h4{font-size:14px; font-family:'Sora';}
+  .empty-state p{font-size:11px; color:var(--text-dim);}
+
+  .field.error input{border-color:#E4574C; box-shadow:0 0 0 1px #E4574C inset;}
+  .field-error-msg{font-size:11px; color:#E4574C; font-weight:600; margin-top:4px; display:flex; align-items:center; gap:4px;}
+
+  .streak-freeze{display:flex; align-items:center; gap:10px; background:rgba(70,184,94,0.12); border:1px solid rgba(70,184,94,0.35); border-radius:12px; padding:10px 12px; margin-top:10px;}
+  .streak-freeze span{font-size:10px; color:var(--white); line-height:1.4;}
+  .streak-freeze strong{display:block; font-size:11px; margin-bottom:1px;}
+
+  /* ===== ANIMATIONS ===== */
+  .screen-col{opacity:0; transform:translateY(26px); transition:opacity .65s cubic-bezier(.22,.9,.34,1), transform .65s cubic-bezier(.22,.9,.34,1);}
+  .screen-col.in-view{opacity:1; transform:translateY(0);}
+
+  .progress-bar-fill{transition:width 1.15s cubic-bezier(.22,.9,.34,1) .1s;}
+
+  .btn-primary, .btn-ghost{transition:transform .16s ease, filter .16s ease;}
+  .btn-primary:hover{transform:translateY(-2px); filter:brightness(1.06);}
+  .btn-primary:active{transform:translateY(0) scale(0.97);}
+  .btn-ghost:hover{transform:translateY(-2px); border-color:rgba(255,255,255,0.5);}
+  .btn-ghost.on-light:hover{border-color:#b9b0cc;}
+  .btn-ghost:active, .btn-ghost.on-light:active{transform:scale(0.97);}
+
+  .bottom-nav .nav-item{cursor:pointer; transition:background .15s, transform .12s;}
+  .bottom-nav .nav-item:hover{background:rgba(119,81,154,0.07);}
+  .bottom-nav .nav-item:active{transform:scale(0.94);}
+
+  svg.icon:has(use[href="#i-flame"]){animation:bws-flicker 2.2s ease-in-out infinite;}
+  @keyframes bws-flicker{0%,100%{transform:scale(1) rotate(0deg); opacity:1;} 50%{transform:scale(1.08) rotate(-2deg); opacity:0.85;}}
+
+  .badge-pill{animation:bws-badge-in .5s cubic-bezier(.22,.9,.34,1) both;}
+  .badge-pill svg.icon:has(use[href="#i-sparkle"]){animation:bws-sparkle-spin 3s linear infinite;}
+  @keyframes bws-sparkle-spin{0%{transform:rotate(0deg) scale(1);} 50%{transform:rotate(180deg) scale(1.15);} 100%{transform:rotate(360deg) scale(1);}}
+  @keyframes bws-badge-in{from{opacity:0; transform:scale(0.85);} to{opacity:1; transform:scale(1);}}
+
+  .flip-card{transition:transform .2s ease;}
+  .flip-card:not(.revealed){animation:bws-flip-hint 2.6s ease-in-out infinite;}
+  @keyframes bws-flip-hint{0%,100%{transform:translateY(0) rotate(0deg);} 50%{transform:translateY(-4px) rotate(-2deg);}}
+  .flip-card.revealed{animation:bws-flip-reveal .55s cubic-bezier(.22,.9,.34,1) both;}
+  @keyframes bws-flip-reveal{from{transform:scale(0.7) rotateY(90deg); opacity:0.3;} to{transform:scale(1) rotateY(0deg); opacity:1;}}
+
+  .xp-banner{animation:bws-xp-in .5s cubic-bezier(.22,.9,.34,1) both, bws-xp-glow 2.4s ease-in-out .5s infinite;}
+  @keyframes bws-xp-in{from{opacity:0; transform:scale(0.8) translateY(10px);} to{opacity:1; transform:scale(1) translateY(0);}}
+  @keyframes bws-xp-glow{0%,100%{box-shadow:0 6px 20px rgba(119,81,154,0.45), inset 0 1px 0 rgba(255,255,255,0.15);} 50%{box-shadow:0 6px 28px rgba(156,116,194,0.7), inset 0 1px 0 rgba(255,255,255,0.2);}}
+
+  .streak-freeze{animation:bws-badge-in .5s cubic-bezier(.22,.9,.34,1) .1s both;}
+
+  svg.icon:has(use[href="#i-celebrate"]), svg.icon:has(use[href="#i-medal"]){animation:bws-celebrate-pop .6s cubic-bezier(.34,1.56,.64,1) both;}
+  @keyframes bws-celebrate-pop{0%{transform:scale(0.3) rotate(-15deg); opacity:0;} 70%{transform:scale(1.15) rotate(4deg);} 100%{transform:scale(1) rotate(0deg); opacity:1;}}
+</style>
+</head>
+<body>
+<!-- ============ BWS custom SVG line-icon set (replaces all emoji) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21V11"/><path d="M12 10c0-4.2 3-6.6 7.5-6.6.2 4.4-3.1 7.4-7.5 6.6z"/><path d="M12 13.2c0-3.1-2.4-5.4-6-5.4.1 3.2 2.2 5.7 6 5.4z"/></symbol>
+
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19 6v6c0 4.6-3 7.7-7 9-4-1.3-7-4.4-7-9V6l7-2.8z"/><path d="M9 12.2l2 2 4-4.2"/></symbol>
+
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></symbol>
+
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h4v-6h2v6h4a1 1 0 0 0 1-1v-9"/></symbol>
+
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.6L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.4L12 3z"/></symbol>
+
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v4a4 4 0 0 1-8 0V4z"/><path d="M8 5H5.2A2.8 2.8 0 0 0 8 9.5"/><path d="M16 5h2.8A2.8 2.8 0 0 1 16 9.5"/><path d="M12 12v3"/><path d="M9 20h6"/><path d="M10 17h4v3h-4z"/></symbol>
+
+    <symbol id="i-chart" viewBox="0 0 24 24"><line x1="5" y1="20" x2="5" y2="12"/><line x1="11" y1="20" x2="11" y2="5"/><line x1="17" y1="20" x2="17" y2="14"/><line x1="3" y1="21" x2="21" y2="21"/></symbol>
+
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 7.5h11a3 3 0 0 1 3 3v1.8"/><path d="M15 5.3l3 2.2-3 2.2"/><path d="M20 16.5H9a3 3 0 0 1-3-3v-1.8"/><path d="M9 18.7l-3-2.2 3-2.2"/></symbol>
+
+    <symbol id="i-signal" viewBox="0 0 24 24"><line x1="5" y1="19" x2="5" y2="16"/><line x1="10" y1="19" x2="10" y2="13"/><line x1="15" y1="19" x2="15" y2="9"/><line x1="20" y1="19" x2="20" y2="5"/></symbol>
+
+    <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="8" width="17" height="8" rx="2"/><line x1="21.2" y1="11" x2="21.2" y2="13"/><rect x="4.3" y="10.2" width="10.5" height="3.6" fill="currentColor" stroke="none"/></symbol>
+
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 20c0-3.6 2.5-6 5.5-6s5.5 2.4 5.5 6"/><path d="M13.3 20c.2-2.7 1.8-4.6 3.9-4.6 2.3 0 4 2 4.3 4.6"/></symbol>
+
+    <symbol id="i-seed" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="5" ry="8.2" transform="rotate(24 12 12)"/><path d="M9 7.5c1.6 1.4 2.4 3 2.4 4.5s-.8 3.1-2.4 4.5" transform="rotate(24 12 12)"/></symbol>
+
+    <symbol id="i-idea" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.4 10.9c.6.5 1 1.2 1 2.1h4.8c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+
+    <symbol id="i-family" viewBox="0 0 24 24"><circle cx="6.5" cy="7.5" r="2.3"/><circle cx="14" cy="6.5" r="2.6"/><circle cx="19.3" cy="10" r="1.8"/><path d="M2.3 20c.1-3.3 2-5.6 4.2-5.6s4 2.1 4.2 5"/><path d="M10 20c.1-3.8 2.1-6.4 4-6.4s3.9 2.5 4.1 6.1"/><path d="M17.5 20c0-2.6 1.1-4.3 2.7-4.3 1.4 0 2.5 1.4 2.8 3.6"/></symbol>
+
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M12 4 2 9l10 5 10-5-10-5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></symbol>
+
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 7l9 7 9-7"/></symbol>
+
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+
+    <symbol id="i-celebrate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><line x1="12" y1="3" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="3" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="21" y2="12"/><line x1="5.8" y1="5.8" x2="7.9" y2="7.9"/><line x1="16.1" y1="16.1" x2="18.2" y2="18.2"/><line x1="18.2" y1="5.8" x2="16.1" y2="7.9"/><line x1="7.9" y1="16.1" x2="5.8" y2="18.2"/></symbol>
+
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M7 11h10l-1.6 8.5H8.6L7 11z"/><path d="M12 11V5"/><path d="M12 8c0-3 2-4.3 4.3-4.3-.3 3.2-2.2 4.3-4.3 4.3z"/><path d="M12 9.2c0-2.2-1.6-3.4-3.7-3.4.2 2.4 1.8 3.4 3.7 3.4z"/></symbol>
+
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M12 21c-3 0-5-2-6-4l-2-4c-.4-.8 0-1.6.8-1.9.8-.3 1.6.1 2 .9L8 14"/><path d="M8 14V6.5a1.3 1.3 0 0 1 2.6 0V12"/><path d="M10.6 12V5a1.3 1.3 0 0 1 2.6 0v7"/><path d="M13.2 12V6a1.3 1.3 0 0 1 2.6 0v7"/><path d="M15.8 13V9.5a1.3 1.3 0 0 1 2.6 0V15c0 3.3-2.2 6-5.8 6"/></symbol>
+
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L12 16.9 6.4 20l1.4-6.2L3 9.5l6.4-.6L12 3z"/></symbol>
+
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.2c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5z"/><path d="M12 6.2v13"/></symbol>
+
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1c.6.5 1.3.9 2 1.2L10 21h4l.5-2.6c.7-.3 1.4-.7 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></symbol>
+
+    <symbol id="i-fruit" viewBox="0 0 24 24"><path d="M5 18c6.5 1.6 12.8-2.3 15-9.3"/><path d="M18.7 6.8c1-.6 2-.4 2.3.4"/></symbol>
+
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 8v6l-4-2v-4L4 5z"/></symbol>
+
+    <symbol id="i-umbrella" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9z"/><path d="M12 12v7a2 2 0 0 1-4 0"/><line x1="12" y1="3" x2="12" y2="5.2"/></symbol>
+
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
+
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3-1 4.5-2.5 6C7 11.5 6 14 6 16a6 6 0 0 0 12 0c0-2.5-1.2-4-2.5-5 .3 1.8-.4 3-1.5 3.5.6-2.5-.5-4-2-6.5z"/></symbol>
+
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 4 6v14l5-2 6 2 5-2V4l-5 2-6-2z"/><path d="M9 4v14"/><path d="M15 6v14"/></symbol>
+
+    <symbol id="i-backpack" viewBox="0 0 24 24"><path d="M8 8V6a4 4 0 0 1 8 0v2"/><path d="M6 8h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/><path d="M9 12h6"/><path d="M9 21v-5h6v5"/></symbol>
+
+    <symbol id="i-medal" viewBox="0 0 24 24"><path d="M9 3.5 12 10l3-6.5"/><path d="M9.5 9 7 3.5"/><path d="M14.5 9 17 3.5"/><circle cx="12" cy="15" r="5.2"/><path d="m12 12.5.9 1.9 2.1.2-1.6 1.5.4 2.1L12 17.2l-1.8 1 .4-2.1-1.6-1.5 2.1-.2.9-1.9z" fill="currentColor" stroke="none"/></symbol>
+
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.3"/><path d="M12 7.3v9.4"/><path d="M9.6 9.4c0-1.2 1.1-2 2.4-2s2.4.8 2.4 2c0 1.1-.8 1.6-2.4 2-1.6.4-2.4.9-2.4 2 0 1.2 1.1 2 2.4 2s2.4-.8 2.4-2"/></symbol>
+
+    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 2c3 2 4.5 6.2 4 10.2l-4 4-4-4c-.5-4 1-8.2 4-10.2z"/><circle cx="12" cy="9.3" r="1.6"/><path d="M9 14.2l-3 3 .8 3.8 3.8-.8"/><path d="M15 14.2l3 3-.8 3.8-3.8-.8"/></symbol>
+
+    <symbol id="i-thought" viewBox="0 0 24 24"><path d="M8 6a6 6 0 1 0 3 11.2c1 .5 2.5.8 4 .3-1-.7-1.3-1.6-1.3-2.3A6 6 0 0 0 8 6z"/><circle cx="6" cy="19.3" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="21.7" r="0.6" fill="currentColor" stroke="none"/></symbol>
+
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></symbol>
+
+    <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M9 4h4v1.8a1.6 1.6 0 0 0 3.2 0V4H20v4.2h-1.8a1.6 1.6 0 0 0 0 3.2H20V16h-4.2v-1.8a1.6 1.6 0 0 0-3.2 0V16H9v-4.2H7.2a1.6 1.6 0 0 1 0-3.2H9V4z"/></symbol>
+
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></symbol>
+
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 21.5 20h-19L12 3.5z"/><line x1="12" y1="10" x2="12" y2="14.5"/><circle cx="12" cy="17.5" r="0.9" fill="currentColor" stroke="none"/></symbol>
+
+  </defs>
+</svg>
+
+<!-- ============ BWS illustrated avatar set (flat-style, no real photos) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+
+    <symbol id="av-naomi" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="32" fill="#EFE7F5"/>
+      <path d="M14 60c0-10.5 8-17 18-17s18 6.5 18 17" fill="#77519A"/>
+      <circle cx="32" cy="27" r="12" fill="#8D5524"/>
+      <path d="M18 24c-2-8 4-15 14-15s16 7 14 15c-3-3-8-4-14-4s-11 1-14 4z" fill="#2b1d14"/>
+      <circle cx="20" cy="22" r="4" fill="#2b1d14"/>
+      <circle cx="44" cy="22" r="4" fill="#2b1d14"/>
+      <circle cx="27" cy="27" r="1.6" fill="#2b1d14"/>
+      <circle cx="37" cy="27" r="1.6" fill="#2b1d14"/>
+      <path d="M27 33c1.5 1.6 3.5 1.6 5 0" stroke="#2b1d14" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="av-b" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="32" fill="#EFE7F5"/>
+      <path d="M14 60c0-10.5 8-17 18-17s18 6.5 18 17" fill="#46B85E"/>
+      <circle cx="32" cy="27" r="12" fill="#C68642"/>
+      <path d="M20 22a12 12 0 0 1 24 0c0-3-2-6-5-6H25c-3 0-5 3-5 6z" fill="#1b1410"/>
+      <circle cx="27" cy="28" r="1.6" fill="#1b1410"/>
+      <circle cx="37" cy="28" r="1.6" fill="#1b1410"/>
+      <path d="M27 34c1.5 1.6 3.5 1.6 5 0" stroke="#1b1410" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="av-c" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="32" fill="#EFE7F5"/>
+      <path d="M14 60c0-10.5 8-17 18-17s18 6.5 18 17" fill="#9C74C2"/>
+      <path d="M17 30c-2 8-1 14 2 18" stroke="#2b1d14" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path d="M47 30c2 8 1 14-2 18" stroke="#2b1d14" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <circle cx="19" cy="49" r="2.4" fill="#46B85E"/>
+      <circle cx="45" cy="49" r="2.4" fill="#46B85E"/>
+      <circle cx="32" cy="27" r="12" fill="#A66B3E"/>
+      <path d="M19 23a13 13 0 0 1 26 0c-4-2-9-3-13-3s-9 1-13 3z" fill="#2b1d14"/>
+      <circle cx="27" cy="28" r="1.6" fill="#2b1d14"/>
+      <circle cx="37" cy="28" r="1.6" fill="#2b1d14"/>
+      <path d="M27 34c1.5 1.6 3.5 1.6 5 0" stroke="#2b1d14" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="av-d" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="32" fill="#EFE7F5"/>
+      <path d="M14 60c0-10.5 8-17 18-17s18 6.5 18 17" fill="#453156"/>
+      <circle cx="32" cy="27" r="12" fill="#6B4226"/>
+      <path d="M21 16c2 3 2 7 1 10M27 14c1 3 1 8 0 11M37 14c-1 3-1 8 0 11M43 16c-2 3-2 7-1 10" stroke="#1b1410" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M20 20a12 12 0 0 1 24 0" fill="#1b1410"/>
+      <circle cx="27" cy="28" r="1.6" fill="#fff"/>
+      <circle cx="37" cy="28" r="1.6" fill="#fff"/>
+      <path d="M27 34c1.5 1.6 3.5 1.6 5 0" stroke="#1b1410" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="il-planting" viewBox="0 0 160 120">
+      <ellipse cx="80" cy="108" rx="60" ry="8" fill="#2a2233"/>
+      <path d="M64 78h32l-4 22a6 6 0 0 1-6 5H74a6 6 0 0 1-6-5z" fill="#9C74C2"/>
+      <rect x="60" y="72" width="40" height="8" rx="3" fill="#77519A"/>
+      <path d="M80 72V50" stroke="#46B85E" stroke-width="3" stroke-linecap="round"/>
+      <path d="M80 58c0-8 6-13 15-13 0 8-6 14-15 13z" fill="#46B85E"/>
+      <path d="M80 64c0-6-5-10-12-10 0 6 5 11 12 10z" fill="#46B85E"/>
+      <circle cx="38" cy="60" r="10" fill="#8D5524"/>
+      <path d="M28 57c-1-6 3-11 10-11s11 5 10 11c-3-2-6-3-10-3s-7 1-10 3z" fill="#2b1d14"/>
+      <path d="M22 100c0-14 7-22 16-22s16 8 16 22z" fill="#77519A"/>
+      <circle cx="122" cy="62" r="10" fill="#C68642"/>
+      <path d="M112 58a10 10 0 0 1 20 0c-3-2-6-3-10-3s-7 1-10 3z" fill="#1b1410"/>
+      <path d="M104 100c0-13 8-20 18-20s18 7 18 20z" fill="#46B85E"/>
+      <circle cx="55" cy="30" r="2" fill="#F2D06B"/>
+      <circle cx="110" cy="24" r="2.4" fill="#F2D06B"/>
+      <circle cx="130" cy="45" r="1.6" fill="#F2D06B"/>
+    </symbol>
+
+  </defs>
+</svg>
+
+<div class="page-header">
+  <h1>BWS MOBILE APP</h1>
+  <p>Phase 1 MVP — Student &amp; Parent Experience</p>
+</div>
+
+<div class="journey-strip">
+  <div class="eyebrow">USER JOURNEY OVERVIEW</div>
+  <div class="journey-row">
+    <div class="journey-step"><div class="journey-icon"><svg class="icon" style="width:20px;height:20px;" aria-hidden="true"><use href="#i-sprout"/></svg></div><span>Welcome</span></div>
+    <div class="journey-arrow"><svg class="icon" style="width:16px;height:16px;" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+    <div class="journey-step"><div class="journey-icon"><svg class="icon" style="width:20px;height:20px;" aria-hidden="true"><use href="#i-shield"/></svg></div><span>Register &amp; Consent</span></div>
+    <div class="journey-arrow"><svg class="icon" style="width:16px;height:16px;" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+    <div class="journey-step"><div class="journey-icon"><svg class="icon" style="width:20px;height:20px;" aria-hidden="true"><use href="#i-user"/></svg></div><span>Create Profile</span></div>
+    <div class="journey-arrow"><svg class="icon" style="width:16px;height:16px;" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+    <div class="journey-step"><div class="journey-icon"><svg class="icon" style="width:20px;height:20px;" aria-hidden="true"><use href="#i-home"/></svg></div><span>Dashboard</span></div>
+    <div class="journey-arrow"><svg class="icon" style="width:16px;height:16px;" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+    <div class="journey-step"><div class="journey-icon"><svg class="icon" style="width:20px;height:20px;" aria-hidden="true"><use href="#i-sparkle"/></svg></div><span>Creativity Session</span></div>
+    <div class="journey-arrow"><svg class="icon" style="width:16px;height:16px;" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+    <div class="journey-step"><div class="journey-icon"><svg class="icon" style="width:20px;height:20px;" aria-hidden="true"><use href="#i-trophy"/></svg></div><span>Celebrate</span></div>
+    <div class="journey-arrow"><svg class="icon" style="width:16px;height:16px;" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+    <div class="journey-step"><div class="journey-icon"><svg class="icon" style="width:20px;height:20px;" aria-hidden="true"><use href="#i-chart"/></svg></div><span>Progress</span></div>
+    <div class="journey-arrow"><svg class="icon" style="width:16px;height:16px;" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+    <div class="journey-step"><div class="journey-icon"><svg class="icon" style="width:20px;height:20px;" aria-hidden="true"><use href="#i-repeat"/></svg></div><span>Repeat</span></div>
+  </div>
+</div>
+
+<!-- ================= SECTION 1 ================= -->
+<div class="section">
+  <div class="section-title">1. Onboarding Flow (Parent)</div>
+  <div class="screens-row">
+
+    <div class="screen-col">
+      <div class="screen-label">01. Splash Screen</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body center-col">
+          <div style="margin-bottom:14px;"><svg class="icon" style="width:52px;height:52px;stroke-width:1.3;color:var(--violet-bright)" aria-hidden="true"><use href="#i-sprout"/></svg></div>
+          <div class="wordmark">BWS</div>
+          <div style="font-size:10px; letter-spacing:2px; color:var(--text-dim); margin-top:2px;">BLACK WEALTH SEEDS</div>
+          <div class="tagline" style="margin-top:26px;">Growing future entrepreneurs.</div>
+          <div style="margin-top:30px; width:20px; height:20px; border:2px solid var(--violet-bright); border-top-color:transparent; border-radius:50%;"></div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">02. Welcome</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <h2 style="font-size:22px; margin:8px 0 8px;">Welcome to<br>BWS</h2>
+          <p style="font-size:12px; color:var(--text-dim); line-height:1.5;">Where Black youth turn ideas into impact.</p>
+          <div class="center-col" style="flex:1;">
+            <div style="width:100%; height:150px; border-radius:18px; overflow:hidden;">
+              <img src="https://images.unsplash.com/photo-1758525860435-502240649c59?fm=jpg&q=80&w=600&auto=format&fit=crop" alt="Parent and child learning together" style="width:100%; height:100%; object-fit:cover; display:block;">
+            </div>
+          </div>
+          <div class="btn-stack">
+            <button class="btn-primary">Get Started</button>
+            <button class="btn-ghost">I already have an account</button>
+          </div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">03. Onboarding 1</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <div class="skip-row"><span></span><span class="skip">Skip</span></div>
+          <div class="progress-dots"><span class="active"></span><span></span><span></span><span></span></div>
+          <div class="center-col" style="flex:1;">
+            <div style="margin-bottom:18px;"><svg class="icon" style="width:56px;height:56px;stroke-width:1.3;color:var(--violet-bright)" aria-hidden="true"><use href="#i-seed"/></svg></div>
+            <h3 style="font-size:18px; margin-bottom:8px;">Every big business starts as a seed.</h3>
+            <p style="font-size:12px; color:var(--text-dim);">We help young minds plant the right ones.</p>
+          </div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">04. Onboarding 2</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <div class="skip-row"><span></span><span class="skip">Skip</span></div>
+          <div class="progress-dots"><span></span><span class="active"></span><span></span><span></span></div>
+          <div class="center-col" style="flex:1;">
+            <div style="margin-bottom:18px;"><svg class="icon" style="width:56px;height:56px;stroke-width:1.3;color:var(--violet-bright)" aria-hidden="true"><use href="#i-idea"/></svg></div>
+            <h3 style="font-size:18px; margin-bottom:8px;">Creativity today. Ownership tomorrow.</h3>
+            <p style="font-size:12px; color:var(--text-dim);">Learn, explore and build real-world skills.</p>
+          </div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">05. Onboarding 3</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <div class="skip-row"><span></span><span class="skip">Skip</span></div>
+          <div class="progress-dots"><span></span><span></span><span class="active"></span><span></span></div>
+          <div class="center-col" style="flex:1;">
+            <div style="margin-bottom:18px;"><svg class="icon" style="width:56px;height:56px;stroke-width:1.3;color:var(--violet-bright)" aria-hidden="true"><use href="#i-trophy"/></svg></div>
+            <h3 style="font-size:18px; margin-bottom:8px;">Learn. Earn. Grow.</h3>
+            <p style="font-size:12px; color:var(--text-dim);">Gain XP, unlock badges and become a changemaker.</p>
+          </div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">06. Choose Account</div>
+      <div class="phone"><div class="screen light"><div class="screen-scale">
+        <div class="status-bar on-light"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <div style="font-size:18px; margin-bottom:16px;">‹</div>
+          <h3 style="font-size:19px; margin-bottom:18px;">Who is using this app?</h3>
+          <div class="option-card"><div class="emoji-box"><svg class="icon" style="width:20px;height:20px;stroke-width:1.8;color:var(--violet)" aria-hidden="true"><use href="#i-family"/></svg></div><strong>I'm a<br>Parent / Guardian</strong></div>
+          <div class="option-card"><div class="emoji-box"><svg class="icon" style="width:20px;height:20px;stroke-width:1.8;color:var(--violet)" aria-hidden="true"><use href="#i-cap"/></svg></div><strong>I'm a<br>Teen (14–17)</strong></div>
+        </div>
+      </div></div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= SECTION 2 ================= -->
+<div class="section">
+  <div class="section-title">2. Parent Registration &amp; Consent</div>
+  <div class="screens-row">
+
+    <div class="screen-col">
+      <div class="screen-label">07. Register</div>
+      <div class="phone"><div class="screen light"><div class="screen-scale">
+        <div class="status-bar on-light"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <h3 style="font-size:16px; margin-bottom:8px;">Create your parent account</h3>
+          <div class="field"><label>First Name</label><input placeholder="eg Aisha"></div>
+          <div class="field"><label>Last Name</label><input placeholder="eg Johnson"></div>
+          <div class="field"><label>Email</label><input placeholder="you@gmail.com"></div>
+          <div class="field"><label>Password</label><input placeholder="••••••••••"></div>
+          <div class="field"><label>Country</label><input placeholder="Canada"></div>
+          <div class="field"><label>Province / State</label><input placeholder="Ontario"></div>
+          <div class="checkline"><input type="checkbox"><span>I agree to receive updates from BWS.</span></div>
+          <button class="btn-primary">Continue</button>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">07a. Register — Validation Error</div>
+      <div class="phone"><div class="screen light"><div class="screen-scale">
+        <div class="status-bar on-light"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <h3 style="font-size:16px; margin-bottom:6px;">Create your parent account</h3>
+          <div class="field" style="margin-bottom:5px;"><label>First Name</label><input placeholder="eg Aisha" value="Aisha"></div>
+          <div class="field" style="margin-bottom:5px;"><label>Last Name</label><input placeholder="eg Johnson" value="Johnson"></div>
+          <div class="field error" style="margin-bottom:5px;"><label>Email</label><input placeholder="you@gmail.com" value="aisha@"><div class="field-error-msg"><svg class="icon" style="width:11px;height:11px;stroke-width:2" aria-hidden="true"><use href="#i-alert"/></svg>Enter a valid email address</div></div>
+          <div class="field error" style="margin-bottom:5px;"><label>Password</label><input placeholder="••••••••••" value="12345"><div class="field-error-msg"><svg class="icon" style="width:11px;height:11px;stroke-width:2" aria-hidden="true"><use href="#i-alert"/></svg>Use at least 8 characters</div></div>
+          <div class="field" style="margin-bottom:5px;"><label>Country</label><input placeholder="Canada"></div>
+          <div class="field" style="margin-bottom:5px;"><label>Province / State</label><input placeholder="Ontario"></div>
+          <div class="checkline" style="margin:4px 0;"><input type="checkbox"><span>I agree to receive updates from BWS.</span></div>
+          <button class="btn-primary">Continue</button>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">08. Email Verification</div>
+      <div class="phone"><div class="screen light"><div class="screen-scale">
+        <div class="status-bar on-light"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body center-col">
+          <div class="icon-circle light-tone"><svg class="icon" style="width:26px;height:26px;stroke-width:1.8;color:var(--violet)" aria-hidden="true"><use href="#i-mail"/></svg></div>
+          <h3 style="font-size:16px; margin-bottom:8px;">Check your email</h3>
+          <p style="font-size:13px; color:#5c5775; line-height:1.5;">We've sent a verification link to<br><strong style="color:var(--ink);">you@gmail.com</strong></p>
+          <p style="font-size:13px; color:#5c5775; margin-top:10px;">Tap the link to verify your email and continue.</p>
+          <div class="link-purple" style="font-size:12px; margin-top:18px;">Resend email</div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">09. Consent 1/4</div>
+      <div class="phone"><div class="screen light"><div class="screen-scale">
+        <div class="status-bar on-light"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <div style="font-size:11px; color:#8a86a8; font-weight:700; margin-bottom:16px;">1 of 4</div>
+          <div class="center-col" style="flex:1;">
+            <div class="icon-circle light-tone"><svg class="icon" style="width:26px;height:26px;stroke-width:1.8;color:var(--violet)" aria-hidden="true"><use href="#i-shield"/></svg></div>
+            <h3 style="font-size:16px; margin-bottom:8px;">Terms &amp; Conditions</h3>
+            <p style="font-size:13px; color:#5c5775; margin-bottom:14px;">Please review and accept our terms to continue.</p>
+            <button class="btn-ghost on-light" style="width:auto; padding:8px 16px; font-size:11px;">View full terms</button>
+          </div>
+          <div class="checkline"><input type="checkbox"><span>I have read and agree to the Terms &amp; Conditions.</span></div>
+          <button class="btn-primary">Continue</button>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">10. Consent 2/4</div>
+      <div class="phone"><div class="screen light"><div class="screen-scale">
+        <div class="status-bar on-light"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <div style="font-size:11px; color:#8a86a8; font-weight:700; margin-bottom:16px;">2 of 4</div>
+          <div class="center-col" style="flex:1;">
+            <div class="icon-circle light-tone"><svg class="icon" style="width:26px;height:26px;stroke-width:1.8;color:var(--violet)" aria-hidden="true"><use href="#i-lock"/></svg></div>
+            <h3 style="font-size:16px; margin-bottom:8px;">Privacy Policy</h3>
+            <p style="font-size:13px; color:#5c5775; margin-bottom:14px;">We are committed to protecting your information and your child's privacy.</p>
+            <button class="btn-ghost on-light" style="width:auto; padding:8px 16px; font-size:11px;">View full policy</button>
+          </div>
+          <div class="checkline"><input type="checkbox"><span>I have read and agree to the Privacy Policy.</span></div>
+          <button class="btn-primary">Continue</button>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">11. Consent 3/4</div>
+      <div class="phone"><div class="screen light"><div class="screen-scale">
+        <div class="status-bar on-light"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <div style="font-size:11px; color:#8a86a8; font-weight:700; margin-bottom:16px;">3 of 4</div>
+          <div class="center-col" style="flex:1;">
+            <div class="icon-circle light-tone"><svg class="icon" style="width:26px;height:26px;stroke-width:1.8;color:var(--violet)" aria-hidden="true"><use href="#i-family"/></svg></div>
+            <h3 style="font-size:16px; margin-bottom:8px;">Parental Consent</h3>
+            <p style="font-size:13px; color:#5c5775;">I confirm that I am the parent or legal guardian of the child and give permission for them to use BWS.</p>
+          </div>
+          <div class="checkline"><input type="checkbox"><span>I confirm that I am the parent or legal guardian.</span></div>
+          <button class="btn-primary">Continue</button>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">12. Consent 4/4</div>
+      <div class="phone"><div class="screen light"><div class="screen-scale">
+        <div class="status-bar on-light"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <div style="font-size:11px; color:#8a86a8; font-weight:700; margin-bottom:16px;">4 of 4</div>
+          <div class="center-col" style="flex:1;">
+            <div class="icon-circle light-tone"><svg class="icon" style="width:26px;height:26px;stroke-width:1.8;color:var(--violet)" aria-hidden="true"><use href="#i-sparkle"/></svg></div>
+            <h3 style="font-size:16px; margin-bottom:8px;">AI Interaction Consent</h3>
+            <p style="font-size:13px; color:#5c5775;">I understand that my child's ideas will be shared with AI to generate creative stories. The AI does not evaluate or grade.</p>
+            <div class="link-purple" style="font-size:11px; margin-top:8px;">Learn more about AI safety</div>
+          </div>
+          <div class="checkline"><input type="checkbox"><span>I understand and agree.</span></div>
+          <button class="btn-primary">Continue</button>
+        </div>
+      </div></div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= SECTION 3 ================= -->
+<div class="section">
+  <div class="section-title">3. Create Child Profile &amp; Success</div>
+  <div class="screens-row">
+
+    <div class="screen-col">
+      <div class="screen-label">13. Create Child Profile</div>
+      <div class="phone"><div class="screen light"><div class="screen-scale">
+        <div class="status-bar on-light"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <h3 style="font-size:16px; margin-bottom:12px;">Let's create your child's profile</h3>
+          <div class="field"><label>First Name</label><input placeholder="eg Naomi"></div>
+          <div class="field"><label>Last Initial</label><input placeholder="eg J."></div>
+          <div class="field"><label>Age</label><input placeholder="12"></div>
+          <div class="field"><label>Grade (Optional)</label><input placeholder="Grade 7"></div>
+          <p style="font-size:12px; color:#5c5775; margin:8px 0 12px;">We only collect what we need — no full name or DOB required.</p>
+          <button class="btn-primary">Create Profile</button>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">14. Success</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body center-col">
+          <div><svg class="icon" style="width:56px;height:56px;stroke-width:1.3;color:var(--green)" aria-hidden="true"><use href="#i-celebrate"/></svg></div>
+          <div style="margin:6px 0;"><svg class="icon" style="width:44px;height:44px;stroke-width:1.4;color:var(--green)" aria-hidden="true"><use href="#i-pot"/></svg></div>
+          <h3 style="font-size:17px;">Welcome to BWS, Naomi! <svg class="icon" style="width:16px;height:16px;stroke-width:1.8;color:var(--green)" aria-hidden="true"><use href="#i-sprout"/></svg></h3>
+          <p style="font-size:12px; color:var(--text-dim); margin-top:6px;">Your learning journey starts today.</p>
+          <button class="btn-primary" style="margin-top:24px;">Go to Dashboard</button>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">15. Parent Dashboard (Overview)</div>
+      <div class="phone"><div class="screen light"><div class="screen-scale">
+        <div class="status-bar on-light"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body" style="padding-bottom:0;">
+          <div class="greeting">Good morning, Aisha <svg class="icon" style="width:15px;height:15px;stroke-width:1.8;color:var(--violet-bright)" aria-hidden="true"><use href="#i-wave"/></svg></div>
+          <div class="card-row" style="margin-top:14px;"><strong style="font-size:12px;">Your Children</strong><span class="see-all">View all</span></div>
+          <div class="card">
+            <div class="child-mini"><img src="https://images.unsplash.com/photo-1487546511569-62a31e1c607c?fm=jpg&q=80&w=200&auto=format&fit=crop" alt="Naomi J." style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;box-shadow:0 0 0 2px #fff, 0 0 0 3.5px rgba(119,81,154,0.4), 0 2px 8px rgba(88,60,120,0.25);"><div><strong style="font-size:12px; display:block;">Naomi J.</strong><span style="font-size:10px; color:#8a86a8;">Age 12 &middot; Grade 7 &middot; Level 2 &middot; Sprout</span></div></div>
+          </div>
+          <div class="card-row"><strong style="font-size:12px;">Today's Activity</strong><span class="see-all">View all</span></div>
+          <div class="card"><span style="font-size:11px; display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:1.8;color:var(--green)" aria-hidden="true"><use href="#i-star"/></svg> Creativity Session Completed</span> <strong style="color:var(--success); font-size:11px; float:right;">+50 XP</strong></div>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item active"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-user"/></svg><span>Children</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-book"/></svg><span>Stories</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-bag"/></svg><span>Shop</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">16. Parent Child Detail</div>
+      <div class="phone"><div class="screen light"><div class="screen-scale">
+        <div class="status-bar on-light"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body" style="padding-bottom:0;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+            <span>‹</span><img src="https://images.unsplash.com/photo-1487546511569-62a31e1c607c?fm=jpg&q=80&w=200&auto=format&fit=crop" alt="Naomi J." style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;box-shadow:0 0 0 2px #fff, 0 0 0 3.5px rgba(119,81,154,0.4), 0 2px 8px rgba(88,60,120,0.25);">
+            <div><strong style="font-size:13px; display:block;">Naomi J.</strong><span style="font-size:10px; color:#8a86a8;">Level 2 &middot; Sprout</span></div>
+          </div>
+          <div class="tab-row"><div class="active">Overview</div><div>Progress</div><div>Activity</div></div>
+          <div style="font-size:11px; color:#8a86a8; font-weight:700; margin-bottom:6px;">This Week</div>
+          <div class="stat-trio">
+            <div><strong>2</strong><span>Sessions</span></div>
+            <div><strong>120</strong><span>XP Earned</span></div>
+            <div><strong>5</strong><span>Day Streak</span></div>
+          </div>
+          <div style="font-size:11px; color:#8a86a8; font-weight:700; margin-bottom:6px;">Last Session</div>
+          <div class="card" style="display:flex; align-items:flex-start; gap:10px;">
+            <div class="story-thumb" style="display:flex; gap:2px; flex-shrink:0;"><svg class="icon" style="width:15px;height:15px;stroke-width:1.8;color:var(--violet)" aria-hidden="true"><use href="#i-umbrella"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:1.8;color:var(--violet)" aria-hidden="true"><use href="#i-fruit"/></svg></div>
+            <div style="flex:1; min-width:0;">
+              <strong style="font-size:12px; font-family:'Sora'; display:block; margin-bottom:3px;">Umbrella + Banana</strong>
+              <span style="font-size:10px; color:#5c5775; line-height:1.4; display:block;">A story about a fresh juice stand that helps people stay cool and healthy.</span>
+              <div class="link-purple" style="font-size:10px; margin-top:4px; font-weight:700;">View story</div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></div>
+          <div class="nav-item active"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-user"/></svg><span>Children</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-book"/></svg><span>Stories</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-bag"/></svg><span>Shop</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">17. Parent Stories</div>
+      <div class="phone"><div class="screen light"><div class="screen-scale">
+        <div class="status-bar on-light"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body" style="padding-bottom:0;">
+          <div class="card-row"><strong style="font-size:14px;">Naomi's Stories</strong><span style="font-size:10px; color:#5c5775; display:inline-flex; align-items:center; gap:3px;"><svg class="icon" style="width:11px;height:11px;stroke-width:1.8" aria-hidden="true"><use href="#i-filter"/></svg> Filter</span></div>
+          <div class="story-card" style="align-items:flex-start;"><div class="story-thumb" style="display:flex; gap:2px;"><svg class="icon" style="width:15px;height:15px;stroke-width:1.8;color:var(--violet)" aria-hidden="true"><use href="#i-umbrella"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:1.8;color:var(--violet)" aria-hidden="true"><use href="#i-fruit"/></svg></div><div class="story-meta" style="flex:1;"><strong>Umbrella + Banana</strong><span>May 20, 2026 &middot; 200 XP</span><span class="badge-pill" style="margin-top:5px; font-size:9px; padding:2px 6px;"><svg class="icon" style="width:9px;height:9px;stroke-width:1.8" aria-hidden="true"><use href="#i-sparkle"/></svg> AI Generated</span></div><span style="font-size:10px; color:var(--violet); font-weight:700; align-self:center;">Read</span></div>
+          <div class="story-card" style="align-items:flex-start;"><div class="story-thumb" style="display:flex; gap:2px;"><svg class="icon" style="width:15px;height:15px;stroke-width:1.8;color:var(--violet)" aria-hidden="true"><use href="#i-book"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:1.8;color:var(--violet)" aria-hidden="true"><use href="#i-pot"/></svg></div><div class="story-meta" style="flex:1;"><strong>Book + Plant</strong><span>May 18, 2026 &middot; 150 XP</span><span class="badge-pill" style="margin-top:5px; font-size:9px; padding:2px 6px;"><svg class="icon" style="width:9px;height:9px;stroke-width:1.8" aria-hidden="true"><use href="#i-sparkle"/></svg> AI Generated</span></div><span style="font-size:10px; color:var(--violet); font-weight:700; align-self:center;">Read</span></div>
+          <div class="story-card" style="align-items:flex-start;"><div class="story-thumb" style="display:flex; gap:2px;"><svg class="icon" style="width:15px;height:15px;stroke-width:1.8;color:var(--violet)" aria-hidden="true"><use href="#i-bag"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:1.8;color:var(--violet)" aria-hidden="true"><use href="#i-clock"/></svg></div><div class="story-meta" style="flex:1;"><strong>Shoe + Clock</strong><span>May 10, 2026 &middot; 120 XP</span><span class="badge-pill" style="margin-top:5px; font-size:9px; padding:2px 6px;"><svg class="icon" style="width:9px;height:9px;stroke-width:1.8" aria-hidden="true"><use href="#i-sparkle"/></svg> AI Generated</span></div><span style="font-size:10px; color:var(--violet); font-weight:700; align-self:center;">Read</span></div>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-user"/></svg><span>Children</span></div>
+          <div class="nav-item active"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-book"/></svg><span>Stories</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-bag"/></svg><span>Shop</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">17a. Parent — Story Detail</div>
+      <div class="phone"><div class="screen light"><div class="screen-scale">
+        <div class="status-bar on-light"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <div style="font-size:18px; margin-bottom:12px;">‹</div>
+          <span class="badge-pill" style="display:inline-flex; align-items:center; gap:4px; margin-bottom:8px;"><svg class="icon" style="width:11px;height:11px;stroke-width:1.8" aria-hidden="true"><use href="#i-sparkle"/></svg> AI Generated</span>
+          <h3 style="font-size:15px; margin-bottom:4px;">Naomi's Umbrella Juice Stand</h3>
+          <p style="font-size:11px; color:#5c5775; margin-bottom:10px;">May 20, 2026 &middot; 200 XP</p>
+          <div class="textarea-mock" style="font-size:12px; color:#3f3b57;">Naomi built a little stand on the corner of her street. Rain or shine, her umbrella-roofed cart kept the bananas fresh and the customers dry...</div>
+          <div style="display:flex; gap:8px; margin-top:2px;">
+            <button class="btn-ghost on-light" style="width:auto; padding:9px 12px; font-size:11px;">Flag this story</button>
+          </div>
+        </div>
+      </div></div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= SECTION 4 ================= -->
+<div class="section">
+  <div class="section-title">4. Student Dashboard</div>
+  <div class="screens-row">
+
+    <div class="screen-col">
+      <div class="screen-label">18. Student Home</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body" style="padding-bottom:0;">
+          <h3 style="font-size:17px;">Hi Naomi! <svg class="icon" style="width:15px;height:15px;stroke-width:1.8;color:var(--violet-bright)" aria-hidden="true"><use href="#i-wave"/></svg></h3>
+          <p style="font-size:12px; color:var(--text-dim); margin-bottom:16px;">Let's keep growing.</p>
+          <div style="background:var(--panel-3); border-radius:14px; padding:14px;">
+            <span class="badge-pill" style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:11px;height:11px;stroke-width:1.8" aria-hidden="true"><use href="#i-flame"/></svg> 5 day streak</span>
+            <h4 style="font-size:14px; margin:10px 0 2px;">Creativity Session</h4>
+            <p style="font-size:11px; color:var(--text-dim); margin-bottom:10px;">You're on a roll! ~12 min left</p>
+            <button class="btn-primary">Continue</button>
+          </div>
+        </div>
+        <div class="bottom-nav" style="background:var(--panel); border-top:1px solid var(--line);">
+          <div class="nav-item active" style="color:var(--violet-bright);"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-home"/></svg><span style="color:var(--text-dim);">Home</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-map"/></svg><span style="color:var(--text-dim);">Journey</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-backpack"/></svg><span style="color:var(--text-dim);">Collection</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-medal"/></svg><span style="color:var(--text-dim);">Achievements</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-user"/></svg><span style="color:var(--text-dim);">Profile</span></div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">19. Learning Journey</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body" style="padding-bottom:0;">
+          <h3 style="font-size:16px; margin-bottom:14px;">Your Journey</h3>
+          <div style="display:flex; gap:10px; margin-bottom:12px;"><span><svg class="icon" style="width:16px;height:16px;stroke-width:1.8;color:var(--violet-bright)" aria-hidden="true"><use href="#i-sprout"/></svg></span><div><strong style="font-size:12px; display:block;">Creativity</strong><span style="font-size:10px; color:var(--success);">Completed &middot; Module 1</span></div></div>
+          <div style="display:flex; gap:10px; margin-bottom:12px;"><span><svg class="icon" style="width:16px;height:16px;stroke-width:1.8;color:var(--violet-bright)" aria-hidden="true"><use href="#i-coin"/></svg></span><div><strong style="font-size:12px; display:block;">Money Mindset</strong><span style="font-size:10px; color:var(--text-dim);">0/7 &middot; Module 2</span></div></div>
+          <div style="display:flex; gap:10px; margin-bottom:12px; opacity:0.5;"><span><svg class="icon" style="width:16px;height:16px;stroke-width:1.8;color:var(--violet-bright)" aria-hidden="true"><use href="#i-lock"/></svg></span><div><strong style="font-size:12px; display:block;">Needs vs Wants</strong><span style="font-size:10px; color:var(--text-dim);">Locked &middot; Module 3</span></div></div>
+          <div style="display:flex; gap:10px; margin-bottom:16px; opacity:0.5;"><span><svg class="icon" style="width:16px;height:16px;stroke-width:1.8;color:var(--violet-bright)" aria-hidden="true"><use href="#i-lock"/></svg></span><div><strong style="font-size:12px; display:block;">Business Basics</strong><span style="font-size:10px; color:var(--text-dim);">Locked &middot; Module 4</span></div></div>
+          <div style="font-size:11px; color:var(--text-dim); margin-bottom:4px;">Level 2 &middot; Sprout</div>
+          <div class="progress-bar-track"><div class="progress-bar-fill" style="width:60%;"></div></div>
+          <div style="font-size:10px; color:var(--text-dim);">240 / 400 XP</div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">20. Collection — Empty State</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body" style="padding-bottom:0;">
+          <h3 style="font-size:16px; margin-bottom:14px;">Your Collection</h3>
+          <div class="empty-state">
+            <svg class="icon" style="width:44px;height:44px;stroke-width:1.3;" aria-hidden="true"><use href="#i-backpack"/></svg>
+            <h4>No stories yet</h4>
+            <p>Finish your first Creativity Session and your stories will show up here.</p>
+            <button class="btn-primary" style="width:auto; padding:11px 20px; margin-top:6px;">Start a Session</button>
+          </div>
+        </div>
+        <div class="bottom-nav" style="background:var(--panel); border-top:1px solid var(--line);">
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-home"/></svg><span style="color:var(--text-dim);">Home</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-map"/></svg><span style="color:var(--text-dim);">Journey</span></div>
+          <div class="nav-item active" style="color:var(--violet-bright);"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-backpack"/></svg><span style="color:var(--text-dim);">Collection</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-medal"/></svg><span style="color:var(--text-dim);">Achievements</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-user"/></svg><span style="color:var(--text-dim);">Profile</span></div>
+        </div>
+      </div></div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= SECTION 5 ================= -->
+<div class="section">
+  <div class="section-title">5. Creativity Session Flow (7 Phases)</div>
+  <div class="screens-row">
+
+    <div class="screen-col">
+      <div class="screen-label">21. Phase 1 — Inspire</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <div style="font-size:10px; color:var(--text-dim); margin-bottom:6px;">1/7</div>
+          <div class="progress-bar-track"><div class="progress-bar-fill" style="width:14%;"></div></div>
+          <div class="center-col" style="flex:1;">
+            <div class="quote-mark">&ldquo;</div>
+            <div class="quote-text">The best way to predict the future is to create it.</div>
+            <div class="quote-attr">— Dr. Mae Jemison</div>
+            <div style="margin-top:16px;"><svg class="icon" style="width:50px;height:50px;stroke-width:1.3;color:var(--violet-bright)" aria-hidden="true"><use href="#i-rocket"/></svg></div>
+          </div>
+          <button class="btn-primary">I'm Ready</button>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">22. Phase 2 — Teach</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <div style="font-size:10px; color:var(--text-dim); margin-bottom:6px;">2/7</div>
+          <div class="progress-bar-track"><div class="progress-bar-fill" style="width:28%;"></div></div>
+          <h3 style="font-size:16px; margin-bottom:4px;">What is Creativity?</h3>
+          <p style="font-size:11px; color:var(--text-dim); margin-bottom:6px;">Creativity is seeing new possibilities where others see ordinary things.</p>
+          <div class="concept-grid">
+            <div class="concept-item"><div class="ic"><svg class="icon" style="width:20px;height:20px;stroke-width:1.8" aria-hidden="true"><use href="#i-thought"/></svg></div><span>Imagination</span></div>
+            <div class="concept-item"><div class="ic"><svg class="icon" style="width:20px;height:20px;stroke-width:1.8" aria-hidden="true"><use href="#i-search"/></svg></div><span>Curiosity</span></div>
+            <div class="concept-item"><div class="ic"><svg class="icon" style="width:20px;height:20px;stroke-width:1.8" aria-hidden="true"><use href="#i-star"/></svg></div><span>Originality</span></div>
+            <div class="concept-item"><div class="ic"><svg class="icon" style="width:20px;height:20px;stroke-width:1.8" aria-hidden="true"><use href="#i-puzzle"/></svg></div><span>Problem Solving</span></div>
+          </div>
+          <button class="btn-primary" style="margin-top:auto;">Got it!</button>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">23. Phase 3 — Draw Cards</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <div style="font-size:10px; color:var(--text-dim); margin-bottom:6px;">3/7</div>
+          <div class="progress-bar-track"><div class="progress-bar-fill" style="width:42%;"></div></div>
+          <div class="center-col" style="flex:1;">
+            <h3 style="font-size:16px; margin-bottom:6px;">Let's draw 2 cards</h3>
+            <p style="font-size:11px; color:var(--text-dim); margin-bottom:8px;">Tap the cards to reveal your random items.</p>
+            <div class="card-flip-row"><div class="flip-card">?</div><div class="flip-card">?</div></div>
+          </div>
+          <button class="btn-primary">Reveal Cards</button>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">24. Phase 3 — Your Cards</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <div style="font-size:10px; color:var(--text-dim); margin-bottom:6px;">3/7</div>
+          <div class="progress-bar-track"><div class="progress-bar-fill" style="width:42%;"></div></div>
+          <div class="center-col" style="flex:1;">
+            <h3 style="font-size:16px; margin-bottom:12px;">Your Cards</h3>
+            <div class="card-flip-row"><div class="flip-card revealed"><svg class="icon" style="width:30px;height:30px;stroke-width:1.8" aria-hidden="true"><use href="#i-umbrella"/></svg></div><div class="flip-card revealed"><svg class="icon" style="width:30px;height:30px;stroke-width:1.8" aria-hidden="true"><use href="#i-fruit"/></svg></div></div>
+            <p style="font-size:11px; color:var(--text-dim); margin-top:8px;">Umbrella &amp; Banana</p>
+          </div>
+          <button class="btn-primary">Amazing! Continue</button>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">25. Phase 4 — Combine</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <div style="font-size:10px; color:var(--text-dim); margin-bottom:6px;">4/7</div>
+          <div class="progress-bar-track"><div class="progress-bar-fill" style="width:57%;"></div></div>
+          <h3 style="font-size:16px; margin-bottom:6px;">Combine your items</h3>
+          <p style="font-size:11px; color:var(--text-dim); margin-bottom:12px;">What could Umbrella + Banana become together?</p>
+          <div class="concept-grid" style="grid-template-columns:1fr;">
+            <div class="concept-item" style="text-align:left; display:flex; align-items:center; gap:8px;"><span><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-umbrella"/></svg></span><span style="font-size:11px;">A stand that keeps fruit fresh &amp; shaded</span></div>
+            <div class="concept-item" style="text-align:left; display:flex; align-items:center; gap:8px;"><span><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-fruit"/></svg></span><span style="font-size:11px;">A rain-proof snack cart</span></div>
+          </div>
+          <button class="btn-primary" style="margin-top:auto;">Pick my idea</button>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">26. Phase 5 — Create</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <div style="font-size:10px; color:var(--text-dim); margin-bottom:6px;">5/7</div>
+          <div class="progress-bar-track"><div class="progress-bar-fill" style="width:71%;"></div></div>
+          <h3 style="font-size:16px; margin-bottom:6px;">Tell your story</h3>
+          <p style="font-size:11px; color:var(--text-dim); margin-bottom:6px;">Type or speak your idea. Our AI helper will shape it into a story.</p>
+          <div class="textarea-mock">A juice stand that helps people stay cool and healthy, with an umbrella roof so it never closes for rain...</div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-ghost" style="width:auto; padding:10px 14px;"><svg class="icon" style="width:16px;height:16px;stroke-width:1.8" aria-hidden="true"><use href="#i-mic"/></svg></button>
+            <button class="btn-primary">Create My Story</button>
+          </div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">27. Phase 6 — Generating</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body center-col">
+          <div style="font-size:10px; color:var(--text-dim); position:absolute; top:14px; left:18px;">6/7</div>
+          <div class="generating-spin"><svg class="icon" style="width:44px;height:44px;stroke-width:1.3;color:var(--violet-bright)" aria-hidden="true"><use href="#i-sparkle"/></svg></div>
+          <h3 style="font-size:15px; margin:14px 0 4px;">Creating your story...</h3>
+          <p style="font-size:12px; color:var(--text-dim); max-width:150px;">Turning Umbrella + Banana into something amazing.</p>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">28. Phase 6 — AI Story</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <div style="font-size:10px; color:var(--text-dim); margin-bottom:6px;">6/7</div>
+          <div class="progress-bar-track"><div class="progress-bar-fill" style="width:85%;"></div></div>
+          <span class="badge-pill" style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:11px;height:11px;stroke-width:1.8" aria-hidden="true"><use href="#i-sparkle"/></svg> AI Generated</span>
+          <h3 style="font-size:15px; margin:10px 0 6px;">Naomi's Umbrella Juice Stand</h3>
+          <div class="textarea-mock" style="font-size:12px;">Naomi built a little stand on the corner of her street. Rain or shine, her umbrella-roofed cart kept the bananas fresh and the customers dry...</div>
+          <div style="display:flex; gap:8px; margin-bottom:8px;">
+            <button class="btn-ghost" style="width:auto; padding:9px 12px; font-size:11px; display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:1.8" aria-hidden="true"><use href="#i-repeat"/></svg> Try again</button>
+            <span style="font-size:10px; color:var(--text-dim-2); align-self:center;">Not quite right? Regenerate it.</span>
+          </div>
+          <div style="font-size:9px; color:var(--text-dim-2); margin-bottom:8px; display:flex; align-items:center; gap:4px;"><svg class="icon" style="width:11px;height:11px;stroke-width:1.8" aria-hidden="true"><use href="#i-family"/></svg> Aisha will be able to see this story too</div>
+          <button class="btn-primary">Save to Collection</button>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">28a. Phase 6 — Generation Failed</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body center-col">
+          <div style="font-size:10px; color:var(--text-dim); position:absolute; top:14px; left:18px;">6/7</div>
+          <svg class="icon" style="width:44px;height:44px;stroke-width:1.3;color:var(--gray-brand)" aria-hidden="true"><use href="#i-alert"/></svg>
+          <h3 style="font-size:15px; margin:12px 0 4px;">Couldn't create your story</h3>
+          <p style="font-size:12px; color:var(--text-dim); max-width:150px; margin-bottom:18px;">Something went wrong. Your idea and cards are saved — let's try again.</p>
+          <button class="btn-primary" style="width:auto; padding:11px 22px;">Try Again</button>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">29. Phase 7 — Complete</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body center-col">
+          <div style="font-size:10px; color:var(--text-dim); position:absolute; top:14px; left:18px;">7/7</div>
+          <div><svg class="icon" style="width:48px;height:48px;stroke-width:1.3;color:var(--green)" aria-hidden="true"><use href="#i-celebrate"/></svg></div>
+          <h3 style="font-size:17px; margin:8px 0 4px;">Amazing work!</h3>
+          <p style="font-size:11px; color:var(--text-dim);">You completed today's Creativity Session.</p>
+          <div class="xp-banner"><strong>+200 XP</strong><span>Umbrella + Banana Story</span></div>
+          <button class="btn-primary">Continue</button>
+        </div>
+      </div></div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= SECTION 6 ================= -->
+<div class="section">
+  <div class="section-title">6. Celebrate &amp; Progress</div>
+  <div class="screens-row">
+
+    <div class="screen-col">
+      <div class="screen-label">30. Celebrate — Badge Unlock</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body center-col">
+          <div><svg class="icon" style="width:56px;height:56px;stroke-width:1.3;color:var(--violet-bright)" aria-hidden="true"><use href="#i-medal"/></svg></div>
+          <h3 style="font-size:17px; margin:10px 0 4px;">New Badge Unlocked!</h3>
+          <span class="badge-pill" style="margin:6px auto; display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:11px;height:11px;stroke-width:1.8" aria-hidden="true"><use href="#i-star"/></svg> Idea Sparker</span>
+          <p style="font-size:11px; color:var(--text-dim); margin-top:6px;">Awarded for combining your first two cards into a story.</p>
+          <button class="btn-primary" style="margin-top:24px;">Keep Growing</button>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">31. Progress Overview</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body">
+          <h3 style="font-size:18px; margin-bottom:16px; font-family:'Sora'; font-weight:700;">Your Progress</h3>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:11px; color:var(--text-dim); font-weight:600;">Level 2 &middot; Sprout</span>
+            <span style="font-size:11px; color:var(--violet-bright); font-weight:700;">Level 3 &middot; Sapling</span>
+          </div>
+          <div class="progress-bar-track"><div class="progress-bar-fill" style="width:60%;"></div></div>
+          <div class="stat-trio">
+            <div><strong>440</strong><span>Total XP</span></div>
+            <div><strong>6</strong><span>Stories</span></div>
+            <div><strong>5</strong><span>Day Streak</span></div>
+          </div>
+          <div style="font-size:11px; color:var(--text-dim); font-weight:700; margin:14px 0 8px; letter-spacing:0.3px; text-transform:uppercase;">Badges</div>
+          <div style="display:flex; gap:10px;">
+            <div class="concept-item" style="flex:1; box-shadow:0 2px 8px rgba(0,0,0,0.15);"><div class="ic"><svg class="icon" style="width:20px;height:20px;stroke-width:1.8" aria-hidden="true"><use href="#i-star"/></svg></div><span>Idea Sparker</span></div>
+            <div class="concept-item" style="flex:1; box-shadow:0 2px 8px rgba(0,0,0,0.15);"><div class="ic"><svg class="icon" style="width:20px;height:20px;stroke-width:1.8" aria-hidden="true"><use href="#i-flame"/></svg></div><span>5-Day Streak</span></div>
+          </div>
+        </div>
+      </div></div></div>
+    </div>
+
+    <div class="screen-col">
+      <div class="screen-label">32. Repeat — Next Session</div>
+      <div class="phone"><div class="screen dark"><div class="screen-scale">
+        <div class="status-bar on-dark"><span>9:41</span><span style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:13px;height:13px;stroke-width:2;" aria-hidden="true"><use href="#i-signal"/></svg><svg class="icon" style="width:15px;height:15px;stroke-width:2;" aria-hidden="true"><use href="#i-battery"/></svg></span></div>
+        <div class="screen-body" style="padding-bottom:0;">
+          <h3 style="font-size:17px;">Hi Naomi! <svg class="icon" style="width:15px;height:15px;stroke-width:1.8;color:var(--violet-bright)" aria-hidden="true"><use href="#i-wave"/></svg></h3>
+          <p style="font-size:12px; color:var(--text-dim); margin-bottom:16px;">Ready for tomorrow's session?</p>
+          <div style="background:var(--panel-3); border-radius:14px; padding:14px;">
+            <span class="badge-pill" style="display:inline-flex; align-items:center; gap:4px;"><svg class="icon" style="width:11px;height:11px;stroke-width:1.8" aria-hidden="true"><use href="#i-flame"/></svg> 6 day streak</span>
+            <h4 style="font-size:14px; margin:10px 0 2px;">New Creativity Session</h4>
+            <p style="font-size:11px; color:var(--text-dim); margin-bottom:10px;">Come back tomorrow to keep your streak alive.</p>
+            <button class="btn-primary">Notify Me</button>
+          </div>
+          <div class="streak-freeze">
+            <svg class="icon" style="width:20px;height:20px;stroke-width:1.6;color:var(--green); flex-shrink:0;" aria-hidden="true"><use href="#i-shield"/></svg>
+            <span><strong>1 Streak Freeze available</strong>Miss a day? Use it to protect your streak automatically.</span>
+          </div>
+        </div>
+        <div class="bottom-nav" style="background:var(--panel); border-top:1px solid var(--line);">
+          <div class="nav-item active" style="color:var(--violet-bright);"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-home"/></svg><span style="color:var(--text-dim);">Home</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-map"/></svg><span style="color:var(--text-dim);">Journey</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-backpack"/></svg><span style="color:var(--text-dim);">Collection</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-medal"/></svg><span style="color:var(--text-dim);">Achievements</span></div>
+          <div class="nav-item"><svg class="icon" style="width:18px;height:18px;stroke-width:1.8" aria-hidden="true"><use href="#i-user"/></svg><span style="color:var(--text-dim);">Profile</span></div>
+        </div>
+      </div></div></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="assumption-note">
+  <strong>Note on Phases 4–7 and the Celebrate step:</strong> your reference image only showed Creativity Session phases 1–3 (Inspire, Teach, Draw/Reveal Cards) in detail. I extended the flow through Combine → Create → AI Story → Complete, and added a Badge Unlock + Progress + Repeat sequence to close the loop shown in your journey overview strip. Tell me if the real phases 4–7 differ and I'll swap them in.
+</div>
+
+<div class="assumption-note">
+  <strong>UX pass — what changed:</strong> added an AI-generating loading state (26) and a "Try again"/regenerate option plus a parent-visibility note on the story screen (27); added a Generation Failed error state (28a); gave parents a Story Detail view with a "Flag this story" option and an "AI-generated" badge on every story card (17a); added a Collection empty state (20); added a form validation error state on Register (07a); added a Streak Freeze card on the Repeat screen (31) so a missed day doesn't just break the streak; and raised font size/contrast on all consent, legal, and story-text copy for readability.
+</div>
+
+<script>
+(function(){
+  // Lock in each progress bar's real width, then collapse to 0 so it can animate in.
+  document.querySelectorAll('.progress-bar-fill').forEach(function(el){
+    el.dataset.target = el.style.width || '0%';
+    el.style.width = '0%';
+  });
+
+  var observer = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('in-view');
+      entry.target.querySelectorAll('.progress-bar-fill').forEach(function(el){
+        el.style.width = el.dataset.target;
+      });
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.screen-col').forEach(function(col){
+    observer.observe(col);
+  });
+})();
+</script>
+
+</body>
+</html>
